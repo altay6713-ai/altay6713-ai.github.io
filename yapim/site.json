@@ -1,0 +1,38 @@
+{
+  "ad": "Oyunlarım",
+  "adres": "https://altay6713-ai.github.io/",
+  "aciklama": "Kendi tasarladığımız ücretsiz 3D tarayıcı oyunları. İndirme ve üyelik yok; bilgisayarda ya da telefonda aç, hemen oyna.",
+  "google_dogrulama": "",
+  "oyunlar": [
+    {
+      "kod": "bal-porsugu-sinyalde",
+      "ad": "Bal Porsuğu Sinyalde",
+      "tarih": "2026-12-26",
+      "tur": "Aksiyon",
+      "kisa": "Bir bal porsuğusun. İstanbul'daki hayvanat bahçesinde kafesteki hayvanları kurtar ve ana kapıdan birlikte kaç.",
+      "arama": "Bal Porsuğu Sinyalde: İstanbul'da bir hayvanat bahçesinde geçen ücretsiz 3D aksiyon oyunu. Gorili, fili ve zürafayı kurtar, bakıcılardan kaç. Hemen oyna.",
+      "kapak": "Hayvanat bahçesinin yolunda koşan bal porsuğu, arkada simit ve dondurma büfeleri",
+      "metin": [
+        "İstanbul'daki hayvanat bahçesinde beş hayvan kafeste kilitli: goril, fil, zürafa, flamingo ve kaplumbağa. Her görevde birini kurtarırsın. Anahtarı baş bakıcıdan kap, kafesi aç, ana kapıya birlikte koş.",
+        "Goril ve fil bakıcıları savurur. Zürafa hızlıdır ama dövüşmez. Kaplumbağa çok yavaştır, bakıcıları senin oyalaman gerekir. Zorluğu, grafik kalitesini ve kamerayı menüden değiştirebilirsin; kaldığın bölüm cihazında saklanır."
+      ],
+      "tuslar": [["Yürü", "WASD ya da yön tuşları"], ["Çevrene bak", "Fare"], ["Hızlı koş", "R ya da Shift"], ["Atla", "Boşluk"], ["Isır", "Sol tık ya da K"], ["Kaz", "E (basılı tut)"], ["Çal, kafes aç", "Q"], ["Menü", "Esc ya da M"]],
+      "telefon": "Ekranın sol yarısında parmağını sürükleyip yürü, sağ yarısında sürükleyip çevrene bak. Koşma, atlama ve ısırma düğmeleri sağ alttadır."
+    },
+    {
+      "kod": "goril-ve-yilan-dovusu",
+      "ad": "Goril ve Yılan Dövüşü",
+      "tarih": "2026-12-26",
+      "tur": "Simülasyon",
+      "kisa": "Ormanda bir goril ile dev bir yılan karşı karşıya. Zekâlarını ayarla, Türkçe komut yaz, kim kazanacak gör.",
+      "arama": "Goril ve Yılan Dövüşü: Türkçe komutla yönettiğin ücretsiz 3D dövüş simülasyonu. Zekâlarını ayarla, havayı değiştir, kimin kazanacağını gör. Hemen oyna.",
+      "kapak": "Orman gölünün kıyısında karşı karşıya duran goril ve kıvrılmış dev yılan",
+      "metin": [
+        "Goril ile yılan aynı zekâyla başlar ve sonucu şans belirler. Birinin zekâsını yükseltirsen dengeyi sen bozarsın. Can barlarını ve skoru ekranın üstünden izle.",
+        "Alttaki kutuya ne istediğini Türkçe yaz: \"yılanı göle fırlat\", \"gorili ağaca fırlat\", \"dans et\", \"yağmur yağdır\". Gündüzü geceye, güneşi fırtınaya ya da kara çevirebilir, sahnenin ekran görüntüsünü alabilirsin."
+      ],
+      "tuslar": [["Yürüt", "WASD ya da yön tuşları"], ["Koştur", "Shift"], ["Zıplat", "Boşluk"], ["Bir yere gönder", "Oraya çift tıkla"], ["Kamerayı çevir", "Sürükle"], ["Komut yaz", "/"], ["Paneli aç, gizle", "H"]],
+      "telefon": "Kamerayı parmağınla çevir. Hazır komutlara dokun ya da kutuya kendi komutunu yaz."
+    }
+  ]
+}
