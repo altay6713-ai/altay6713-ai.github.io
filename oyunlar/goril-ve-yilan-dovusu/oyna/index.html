@@ -108,12 +108,12 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
 <section id="cmd" aria-label="Gorile komut ver">
  <p id="say" role="status"></p>
  <div id="chips"></div>
- <form id="cf"><input id="ci" autocomplete="off" enterkeyhint="send" maxlength="200" aria-label="Komut" placeholder="Komut yaz: yılanı mor yap, sonra dövüşün"><button>Uygula</button></form>
+ <form id="cf"><input id="ci" autocomplete="off" enterkeyhint="send" maxlength="200" aria-label="Komut" placeholder="Aklına geleni yaz: goril takla atsın"><button>Uygula</button></form>
  <p id="hint"></p>
 </section>
-<button id="open" hidden>Stüdyo paneli</button>
-<aside id="panel" class="shut" aria-label="Stüdyo kontrolleri">
- <header><h1>Goril ve Yılan Dövüşü</h1><button id="close">Gizle</button></header>
+<button id="open" hidden aria-controls="panel"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="vertical-align:-4px;margin-right:8px"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>Ayarlar</button>
+<aside id="panel" class="shut" aria-label="Ayarlar">
+ <header><h1>Ayarlar</h1><button id="close">Kapat</button></header>
  <button id="fight" aria-pressed="false">Dövüştür</button>
  <h2>Kamera</h2><div class="g3" id="cams"></div>
  <div id="who" class="g2" role="group" aria-label="Ayarlanan karakter"><button data-who="">Goril</button><button data-who="y">Yılan</button></div>
@@ -133,6 +133,9 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
  <label class="t" for="track">İmleci bakışla takip et<input type="checkbox" id="track"></label>
  <label class="t" for="action">Aksiyon kamerası<input type="checkbox" id="action"></label>
  <label class="t" for="showfps">FPS göstergesi<input type="checkbox" id="showfps"></label>
+ <h2>Ses</h2>
+ <label class="t" for="sound">Goril ve yılan sesi<input type="checkbox" id="sound"></label>
+ <div id="sl4"></div>
  <button id="shot">Ekran görüntüsü al (PNG)</button>
  <button id="reset">Ayarları sıfırla</button>
 </aside>
@@ -423,9 +426,9 @@ void main(){
 
 /* ───────── 4. Ayarlar ───────── */
 const DEF={fight:true,snake:true,pose:'roam',dens:1,width:1,line:.7,fill:.8,rim:1,tempo:1,iq:.8,color:'#5cc8f2',
-  ypose:'slither',ydens:1,ywidth:1,yline:.75,yfill:.8,yrim:1,ytempo:1,yiq:.8,sky:'auto',nature:true,ycolor:'#56f0b0',glow:.4,rot:false,speed:1,track:true,showfps:false,action:true,trees:true,rocks:true,lake:true};
+  ypose:'slither',ydens:1,ywidth:1,yline:.75,yfill:.8,yrim:1,ytempo:1,yiq:.8,sky:'auto',nature:true,ycolor:'#56f0b0',glow:.4,rot:false,speed:1,track:true,showfps:false,action:true,trees:true,rocks:true,lake:true,sound:true,vol:.7};
 const S={...DEF};
-const SL=[['sl0','iq','Zeka',.01,1,.01,v=>Math.round(v*100)],['sl1','dens','Yoğunluk',.4,2.2,.05,v=>Math.round(v*100)+'%'],['sl1','width','Kalınlık',.6,3,.05,v=>v.toFixed(2)+' px'],['sl1','line','Çizgi opaklığı',0,1.4,.05,v=>Math.round(v*100)+'%'],
+const SL=[['sl4','vol','Ses düzeyi',0,1,.05,v=>Math.round(v*100)+'%'],['sl0','iq','Zeka',.01,1,.01,v=>Math.round(v*100)],['sl1','dens','Yoğunluk',.4,2.2,.05,v=>Math.round(v*100)+'%'],['sl1','width','Kalınlık',.6,3,.05,v=>v.toFixed(2)+' px'],['sl1','line','Çizgi opaklığı',0,1.4,.05,v=>Math.round(v*100)+'%'],
  ['sl1','fill','Gövde dolgusu',0,1,.05,v=>Math.round(v*100)+'%'],['sl1','rim','Kontur ışığı',0,2.5,.05,v=>Math.round(v*100)+'%'],['sl1','tempo','Animasyon hızı',.25,2.5,.05,v=>v.toFixed(2)+'×'],['sl2','glow','Parlama',0,1.5,.05,v=>Math.round(v*100)+'%'],['sl3','speed','Dönüş hızı',-4,4,.25,v=>v.toFixed(2)+'×']];
 const POSES=[['roam','Dolaşma'],['neutral','Nötr duruş'],['breathe','Nefes alma'],['roar','Kükreme'],['scan','Bakış tarama']];
 const YPOSES=[['slither','Sürünme'],['calm','Tetikte'],['hiss','Tıslama'],['strike','Saldırı'],['sleep','Uyku']];
@@ -721,11 +724,11 @@ void main(){if(uMirror>.5?vW.y>.02:vW.y<-.02)discard;if(uBack>1.5){gl_FragColor=
   const trail=(d,o)=>{const g=Math.hypot(TR[0][0]-TR[1][0],TR[0][2]-TR[1][2]),f=d<g?d/Math.max(g,1e-4):1+(d-g)/DS,i=Math.min(Math.floor(f),TR.length-2),t=Math.min(f-i,1),a=TR[i],b=TR[i+1];
     const x=a[0]+(b[0]-a[0])*t-A.y.x,z=a[2]+(b[2]-a[2])*t-A.y.z,c=Math.cos(A.y.yaw),k=Math.sin(A.y.yaw);o[0]=x*c-z*k;o[1]=a[1]+(b[1]-a[1])*t;o[2]=x*k+z*c};
   function snakeStep(t,dt,g){ // g: hedef {l,r,z,jaw,side,rate,shake}
-    const e=1-Math.exp(-dt*g.rate);for(const k of['s','l','r','z','jaw','side'])sk[k]+=(g[k]-sk[k])*e;
+    const e=1-Math.exp(-dt*g.rate);for(const k of['s','l','r','z','jaw','side'])sk[k]+=(g[k]-sk[k])*e;for(const k of['wave','tall'])sk[k]=(sk[k]||0)+((g[k]||0)-(sk[k]||0))*e;
     const{l,r:rr,z}=sk,a=1-l-rr-z,still=1-z*.9;
     for(let i=0;i<5;i++){const w=(i+1)/5,o=CP[NK+i],u=UP[NK+i];
       for(let j=0;j<3;j++){o[j]=NA[i][j]*a+NB[i][j]*l+NC[i][j]*rr+ND[i][j]*z;u[j]=UA[i][j]*(1-z)+(j===1?z:0)}
-      o[0]+=w*w*still*(1-l)*(.13*Math.sin(t*1.25-w*1.3)+(g.shake||0)*Math.sin(t*47))+sk.side*w*w;o[1]+=w*still*.035*Math.sin(t*1.9+w);o[2]+=w*still*(1-l)*.05*Math.sin(t*.9)}
+      o[0]+=w*w*still*(1-l)*((.13+.3*sk.wave)*Math.sin(t*(1.25+sk.wave*3)-w*1.3)+(g.shake||0)*Math.sin(t*47))+sk.side*w*w;o[1]+=w*still*.035*Math.sin(t*1.9+w)+w*sk.tall*.95;o[2]+=w*still*(1-l)*.05*Math.sin(t*.9)}
     for(let i=0;i<4;i++){const w=1-i/4;CP[i][0]=[1.02,1.12,1.1,.98][i]+w*w*still*.1*Math.sin(t*1.7+i*.9)}
     for(let i=0;i<=SEG;i++)spine(CP,i,C[i]);
     if(sk.s>.002&&TR.length)for(let i=0;i<=SEG;i++){
@@ -1063,9 +1066,10 @@ void main(){float s=lake(w.xz);if(s>.03)discard;vec2 e=vec2(.012,0.);float h=ht(
   function anchor(o){if(camOn==='y'&&S.snake)return o.copy(snout);const g=rig.position,y=snake.position;
     if(camOn==='g'||!S.snake)return o.set(A.g.x,camOn==='g'?-.55*A.g.q:0,A.g.z);
     const f=FL.y,h=FL.g,c=Math.cos(DF.yaw),q=Math.sin(DF.yaw),on=dueling();return o.set((A.g.x+A.y.x+(on?(f.x+h.x)*c+(f.z+h.z)*q:0))/2,0,(A.g.z+A.y.z+(on?(f.z+h.z)*c-(f.x+h.x)*q:0))/2)}
+  let camY=0;
   function follow(dt){ // kamera, açısını bozmadan olayın peşinden gider
     const sep=S.snake&&camOn==='mid'?clamp(.8+.12*Math.hypot(A.g.x-A.y.x,A.g.z-A.y.z),1,1.35):1;if(!S.action)return;
-    anchor(aq);az.copy(ap);ap.lerp(aq,ease1(dt,2.4));az.subVectors(ap,az);ctl.target.add(az);camera.position.add(az);if(tween){tween.t0.add(az);tween.to.add(az)}
+    anchor(aq);{const h=k=>RT[k].up+(k==='y'?(sk.tall||0)*.9:0)+(SIZE[k]-1)*.8,a=h('g'),b=S.snake?h('y'):0,t=camOn==='g'?a:camOn==='y'?0:Math.max(a,b)*.75;aq.y+=camY+=(t-camY)*ease1(dt,3)}az.copy(ap);ap.lerp(aq,ease1(dt,2.4));az.subVectors(ap,az);ctl.target.add(az);camera.position.add(az);if(tween){tween.t0.add(az);tween.to.add(az)}
     const k=zk;zk+=(sep-zk)*ease1(dt,1);if(!tween)camera.position.sub(ctl.target).multiplyScalar(zk/k).add(ctl.target)}
   function goTo(n,now){
     camOn=n==='face'?'g':n==='snake'?'y':'mid';anchor(ap);
@@ -1121,6 +1125,63 @@ void main(){float s=lake(w.xz);if(s>.03)discard;vec2 e=vec2(.012,0.);float h=ht(
     $('hud').hidden=!dueling();const st=$('hud').style;st.setProperty('--gc',S.color);st.setProperty('--yc',S.ycolor);
     for(const k of['g','y']){const f='scaleX('+D.hp[k]/100+')';$(k+'b').style.transform=f;$(k+'u').style.transform=f;$(k+'h').textContent=D.hp[k];$(k+'q').textContent='zeka '+Math.round(IQ()[k]*100)}
     $('score').textContent=wins.g+' : '+wins.y}
+  /* ses: bütün sesler tarayıcıda hesaplanır, dosya yüklenmez */
+  const SR=32000,NOI=()=>Math.random()*2-1;
+  const reso=q=>{let l=0,b=0;return(x,f)=>{const g=2*Math.sin(Math.PI*Math.min(f/SR,.16));l+=g*b;b+=g*(x-l-q*b);return b}};
+  const envl=(t,d,a,r)=>Math.min(1,t/a)*Math.min(1,Math.max(0,d-t)/r);
+  const voice=(d,f0,amp,rough,breath,open)=>[d,()=>{let p=0,j=0;const a=reso(.32),b=reso(.3),c=reso(.35),e=reso(.6);return t=>{const u=t/d;j+=(NOI()-j)*.004;p=(p+f0(u)*(1+j*5)/SR)%1;
+    const am=1-rough*(.5+.5*Math.sin(t*176+3*Math.sin(t*31))),o=open(u),s=((1-2*p)+.5*Math.sin(p*3.1416)*NOI()*breath*2+NOI()*breath*.5)*am;
+    return Math.tanh((a(s,260+240*o)*1.2+b(s,640+420*o)*.8+c(s,1900+500*o)*.22+e(s,110)*.7)*1.6)*amp(t,u)}}];
+  const hump=(a,b)=>u=>a+(b-a)*Math.sin(Math.PI*Math.min(1,u*1.15));
+  const hissV=(d,wob)=>[d,()=>{const a=reso(.5),b=reso(.7);let l=0;return t=>{const n=NOI();l+=(n-l)*.45;return((n-l)*.55+a(n,4600)*.5+b(n,2700)*.18)*envl(t,d,.09,d*.55)*(1-wob*(.5+.5*Math.sin(t*68)))}}];
+  const VOX={
+    roar:voice(2.7,hump(58,104),(t,u)=>envl(t,2.7,.22,1.1),.62,.55,u=>Math.sin(Math.PI*Math.min(1,u*1.1))),
+    growl:voice(1.3,hump(46,60),(t)=>envl(t,1.3,.12,.5),.8,.35,()=>.1),
+    grunt:voice(.42,u=>92-34*u,(t)=>envl(t,.42,.03,.28),.35,.4,u=>.5-.4*u),
+    pain:voice(.85,u=>150-78*u,(t)=>envl(t,.85,.03,.55),.45,.5,u=>1-.7*u),
+    hiss:hissV(1.7,.12),spit:hissV(.5,0),hurt:hissV(.8,.55),
+    step:[.28,()=>{let l=0;return t=>{l+=(NOI()-l)*.09;return Math.sin(6.283*(62*t-55*t*t))*Math.exp(-t*20)+l*1.5*Math.exp(-t*26)}}],
+    chest:[.24,()=>{let l=0;return t=>{l+=(NOI()-l)*.25;return Math.sin(6.283*(128*t-90*t*t))*Math.exp(-t*19)+l*.6*Math.exp(-t*90)}}],
+    punch:[.34,()=>{let l=0;return t=>{l+=(NOI()-l)*.3;return Math.sin(6.283*(96*t-100*t*t))*Math.exp(-t*14)+l*1.3*Math.exp(-t*38)}}],
+    bite:[.16,()=>{const a=reso(.3);return t=>a(NOI(),2100)*(Math.exp(-t*85)+(t>.055?.8*Math.exp(-(t-.055)*110):0))}],
+    whoosh:[.42,()=>{const a=reso(.7);return t=>a(NOI(),350+1300*Math.sin(7.48*t))*envl(t,.42,.16,.24)}],
+    splash:[1.6,()=>{const a=reso(.8),b=reso(.12);let f=700;return t=>{if(Math.random()<.0011)f=420+Math.random()*1100;return a(NOI(),2600-1100*t)*envl(t,1.6,.02,1.5)*Math.exp(-t*2.2)+b(NOI(),f)*.13*Math.exp(-t*1.6)*Math.min(1,t*6)}}],
+    paddle:[.5,()=>{const a=reso(.7);return t=>a(NOI(),1300-900*t)*envl(t,.5,.05,.4)}],
+    crash:[1.3,()=>{const a=reso(.25),b=reso(1);let c=0;return t=>{c=Math.random()<.006*Math.exp(-t*2.5)?NOI()*5:c*.8;return Math.tanh(a(c,1100)*.9+b(NOI(),3400)*.5*envl(t,1.3,.12,1)+Math.sin(6.283*70*t)*1.3*Math.exp(-t*11))}}],
+    crawl:[2,()=>{const a=reso(1);let g=.5,k=.5;return t=>{if(Math.random()<.0009)k=.25+Math.random()*.75;g+=(k-g)*.0012;return a(NOI(),1900)*g*Math.min(1,t*20,(2-t)*20)}}]
+  };
+  let ac=null,master=null,crawlG=null,BUF={},sndAt={},half=0,jawUp=false,hissT=0,idleT=6,beatT=0,roarQ=0;const sv=new THREE.Vector3();
+  function wakeSound(){
+    if(!S.sound)return;
+    if(!ac){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ac=new AC();
+      const mk=([d,f])=>{const n=Math.floor(d*SR),b=ac.createBuffer(1,n,SR),q=b.getChannelData(0),g=f();let m=1e-6;for(let i=0;i<n;i++){q[i]=g(i/SR);m=Math.max(m,Math.abs(q[i]))}for(let i=0;i<n;i++)q[i]*=.9/m;return b};
+      for(const k in VOX)BUF[k]=mk(VOX[k]);
+      const cp=ac.createDynamicsCompressor(),cv=ac.createConvolver(),wet=ac.createGain(),n=Math.floor(ac.sampleRate*1.1),ir=ac.createBuffer(2,n,ac.sampleRate);
+      for(let c=0;c<2;c++){const q=ir.getChannelData(c);let l=0;for(let i=0;i<n;i++){l+=(NOI()-l)*.35;q[i]=l*Math.pow(1-i/n,3.5)}}
+      cv.buffer=ir;wet.gain.value=.16;master=ac.createGain();master.gain.value=0;master.connect(cp);master.connect(cv);cv.connect(wet);wet.connect(cp);cp.connect(ac.destination);
+      const s=ac.createBufferSource();crawlG=ac.createGain();crawlG.gain.value=0;s.buffer=BUF.crawl;s.loop=true;s.connect(crawlG);crawlG.connect(master);s.start()}
+    if(ac.state!=='running'&&!document.hidden)ac.resume().catch(()=>{});volume()}
+  function volume(){if(master)master.gain.setTargetAtTime(S.sound?S.vol:0,ac.currentTime,.03)}
+  const near01=k=>{const a=A[k];sv.set(a.x,1,a.z);return clamp(1.25-sv.distanceTo(camera.position)*.075,.25,1)};
+  function sfx(name,k,vol=1,rate=1,wait=0){
+    if(!ac||ac.state!=='running'||!S.sound)return;const now=ac.currentTime;if(now-(sndAt[name]??-9)<.07)return;sndAt[name]=now;
+    const s=ac.createBufferSource(),g=ac.createGain();s.buffer=BUF[name];s.playbackRate.value=rate*(.93+Math.random()*.14);g.gain.value=vol*near01(k);s.connect(g);
+    if(ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=clamp(sv.project(camera).x*.6,-.7,.7);g.connect(p);p.connect(master)}else g.connect(master);s.start(now+wait)}
+  function hitSound(m,threw){const v=()=>m.to==='g'?sfx('pain','g',.8,1,.06):sfx('hurt','y',.6,1,.06);
+    if(m.read)return sfx('whoosh',m.by,.5);
+    if(threw){sfx(m.kind==='lake'?'splash':'crash',m.to,1);return v()}
+    if(m.by==='g')sfx('punch','y',1);else{sfx('bite','g',.7);sfx('spit','y',.35)}v()}
+  function soundStep(dt){
+    if(!ac||!S.sound)return;const a=A.g,y=A.y;
+    const h=a.ph<.5?0:1;if(h!==half){half=h;if(a.w>.5&&a.sp>.2&&!flying('g'))S.lake&&bed(a.x,a.z)<-.05?sfx('paddle','g',.4):sfx('step','g',.3+.16*Math.min(3,a.sp))}
+    crawlG.gain.setTargetAtTime(S.snake?clamp(Math.abs(y.v||0)/1.6,0,1)*.13*near01('y'):0,ac.currentTime,.12);
+    if((act&&act.id==='beat'&&act.t>.4&&act.t<3.1)||(dueling()&&over==='g'&&mt>.8&&mt<5.4)){if((beatT-=dt)<=0){beatT=.209;sfx('chest','g',.75)}}else beatT=0;
+    if(S.pose==='roar'&&!dueling()){const q=roarT%6.5;if(q>=1.15&&(roarQ<1.15||q<roarQ))sfx('roar','g',1);roarQ=q}else roarQ=0;
+    const j=S.snake&&YG.jaw>.35&&!mv;hissT-=dt;if(j&&(!jawUp||hissT<=0)){sfx('hiss','y',.6);hissT=2.6+Math.random()*1.2}jawUp=j;
+    if((idleT-=dt)<=0){idleT=7+Math.random()*9;if(!over&&!mv){if(S.snake&&S.ypose!=='sleep'&&Math.random()<.5)sfx('hiss','y',.3);else if(S.pose!=='roar')sfx(Math.random()<.5?'growl':'grunt','g',.4)}}}
+  for(const e of['pointerup','click','keydown'])addEventListener(e,wakeSound,true);
+  document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():wakeSound()});
+
   function rematch(){D=newDuel();mv=null;mt=0;gap=1.6;over='';nx=null;tm=0;rest();const q=IQ();talk(Math.round(q.g*100)===Math.round(q.y*100)?'Zekâlar eşit, sonucu şans belirleyecek':'Birbirlerini tartıyorlar')}
   const HIT={g:.74,y:.98},LEN={g:1.5,y:1.7};
   /* fırlatma: kap → kaldır → bırak → çarp → toparlan → geri dön (saniye) */
@@ -1147,9 +1208,9 @@ void main(){float s=lake(w.xz);if(s>.03)discard;vec2 e=vec2(.012,0.);float h=ht(
     }
   const qA=new THREE.Quaternion(),qB=new THREE.Quaternion(),ax3=new THREE.Vector3(),pv=new THREE.Vector3(),UPV=new THREE.Vector3(0,1,0);
   function place(){for(const[k,o,py,off]of[['g',rig,.9,0],['y',snake,.4,Math.PI]]){const p=FL[k],a=A[k],on=dueling(),c=Math.cos(DF.yaw),q=Math.sin(DF.yaw),fx=on?p.x*c+p.z*q:0,fz=on?p.z*c-p.x*q:0,pz=k==='y'?SPOT:0;
-    qA.setFromAxisAngle(ax3.set(p.ax*c+p.az*q,0,p.az*c-p.ax*q),on?p.spin:0);qB.setFromAxisAngle(UPV,a.yaw-off+(on?p.yaw:0));o.quaternion.copy(qA).multiply(qB);
+    qA.setFromAxisAngle(ax3.set(p.ax*c+p.az*q,0,p.az*c-p.ax*q),on?p.spin:0);qB.setFromAxisAngle(UPV,a.yaw-off+(on?p.yaw:0));const R=RT[k],sg2=k==='g'?1:-1,Z=SIZE[k],cc=Math.cos(R.flip)*Math.cos(R.roll),lift=on?0:R.up+((cc>=0?py*cc:-(py+.15)*cc)+(k==='g'?.3:.15)*Math.sqrt(Math.max(0,1-cc*cc))-py)*Z;if(!on)qB.setFromAxisAngle(UPV,a.yaw-off+R.turn);qC.setFromEuler(eC.set(on?0:R.flip*sg2,0,on?0:R.roll*sg2));o.quaternion.copy(qA).multiply(qB).multiply(qC);o.scale.setScalar(Z);
     const fl=on&&flying(k)&&mt>.4,gy=k==='g'?bed(a.x,a.z):sk.s>.5?0:Math.max(bed(a.x,a.z),-.1);
-    pv.set(0,py,pz).applyQuaternion(o.quaternion);o.position.set(a.x+fx,(on?p.y:0)+(fl?0:gy),a.z+fz).add(ax3.set(0,py,0)).sub(pv)}}
+    const sy=Math.sin(a.yaw),cy=Math.cos(a.yaw),rx=on?0:sy*R.fwd+cy*R.side,rz=on?0:cy*R.fwd-sy*R.side;pv.set(0,py*Z,pz*Z).applyQuaternion(o.quaternion);o.position.set(a.x+fx+rx,(on?p.y:0)+(fl?0:gy)+lift,a.z+fz+rz).add(ax3.set(0,py*Z,0)).sub(pv)}}
   function commit(m){const p=FL[m.to],a=A[m.to],c=Math.cos(DF.yaw),q=Math.sin(DF.yaw);a.x+=p.x*c+p.z*q;a.z+=p.z*c-p.x*q;keepOut(a,.3);rest();if(m.tree)m.tree.hot=false} // düşen, düştüğü yerden devam eder
   function crash(m){const[x,z]=m.at;(m.to==='g'?U:Y).uHit.value=1.3;
     if(m.kind==='lake')return splash(x,z);
@@ -1158,9 +1219,9 @@ void main(){float s=lake(w.xz);if(s>.03)discard;vec2 e=vec2(.012,0.);float h=ht(
   function duelStep(dt){
     if(over){mt+=dt;return}
     if(!mv){gap-=dt;
-      if(!nx){if(gap<=0){nx=nextMove(D,IQ(),places());tm=0;if(apart()>2)talk(NAME[nx.by]+(nx.by==='g'?' hücuma kalktı':' sürünerek yaklaşıyor'))}return}
+      if(!nx){if(gap<=0){nx=nextMove(D,IQ(),places());tm=0;if(apart()>2)talk(NAME[nx.by]+(nx.by==='g'?' hücuma kalktı':' sürünerek yaklaşıyor'));nx.by==='g'?sfx('growl','g',.7):sfx('hiss','y',.5)}return}
       tm+=dt;if(!(Math.abs(apart()-SPOT)<.14&&sk.s<.05&&Math.abs(wrapA(toY()-A.g.yaw))<.3||tm>6&&sk.s<.05))return;
-      mv=nx;nx=null;mt=0;DF.yaw=toY();if(mv.kind){aimThrow(mv);talk(NAME[mv.by]+' '+(mv.to==='g'?'gorili':'yılanı')+' yakaladı')}return}
+      mv=nx;nx=null;mt=0;DF.yaw=toY();if(mv.kind){aimThrow(mv);talk(NAME[mv.by]+' '+(mv.to==='g'?'gorili':'yılanı')+' yakaladı');mv.by==='g'?sfx('roar','g',.7,1.15):sfx('hiss','y',.8,.85)}return}
     const p=mt,m=mv,k=m.kind&&TH[m.by],at=k?k.hit:HIT[m.by];mt+=dt;
     if(p<at&&mt>=at){
       const dead=land(D,m,IQ()),a=NAME[m.by],d=NAME[m.to];
@@ -1168,9 +1229,9 @@ void main(){float s=lake(w.xz);if(s>.03)discard;vec2 e=vec2(.012,0.);float h=ht(
       else if(k){talk(a+' '+(m.to==='g'?'gorili':'yılanı')+(m.kind==='lake'?' göle':' ağaca')+' fırlattı: −'+m.dmg);crash(m)}
       else{talk((m.isCounter?a+' boşluğu yakaladı: ':a+(m.by==='g'?' yumruğu oturttu: ':' ısırdı: '))+'−'+m.dmg);
         if(m.by==='y'){burst(snout);U.uHit.value=1}else{B[m.v?'handL':'handR'].getWorldPosition(hv);hv.z+=.1;burst(hv,45);Y.uHit.value=1.2}}
-      hud();if(dead)mv.dead=true}
+      hitSound(m,!!k&&!m.read);hud();if(dead)mv.dead=true}
     if(m.dead&&mt>at+(k?.7:.3)){if(k){commit(m)}over=m.by;wins[m.by]++;mt=0;mv=null;const q=IQ();
-      talk(NAME[over]+(q.g===q.y?' kazandı, zekâlar eşitti':q[over]>q[over==='g'?'y':'g']?' zekâsıyla kazandı':' kazandı'),true);apply();return}
+      talk(NAME[over]+(q.g===q.y?' kazandı, zekâlar eşitti':q[over]>q[over==='g'?'y':'g']?' zekâsıyla kazandı':' kazandı'),true);if(over==='g')sfx('roar','g',1,1,.4);else{sfx('growl','g',.8,.75,.2);sfx('hiss','y',.8,.9,.5)}apply();return}
     if(mt>=(k?k.len:LEN[m.by])){if(k)commit(m);mv=null;gap=D.counter||D.force.length?.05:!k&&Math.random()<.35?.35:1.5+Math.random()*2.4}}
   function brawl(t){ // gorilin dövüş duruşu, atağı, kaçışı ve maç sonu
     const b=Math.sin(t*3.1);
@@ -1195,7 +1256,7 @@ void main(){float s=lake(w.xz);if(s>.03)discard;vec2 e=vec2(.012,0.);float h=ht(
     else{const d=E(.8,.97,1.0,1.1,q),h=E(.98,1.06,1.25,1.65,q);mix2('arm',d,-1.1,-.3,.2);mix2('fore',d,-1.4);mix('chest',h,-.34,.2*k,.08*k);mix('head',h,-.32,.3*k,.12*k);mix('jaw',h,.35);mix2('arm',h,-.1,0,.7);push-=.26*h}}
   const YG={s:0,l:0,r:0,z:0,jaw:0,side:0,rate:5,shake:0};
   function serpent(t,dt){ // yılanın hedefleri
-    Object.assign(YG,{s:0,l:0,r:0,z:0,jaw:0,side:0,rate:5,shake:0});const q=mt;
+    Object.assign(YG,{s:0,l:0,r:0,z:0,jaw:0,side:0,rate:5,shake:0,wave:0,tall:0});const q=mt;
     if(dueling()){
       if(over==='g'){YG.z=sst(.1,.5,mt);YG.rate=3.2;YG.jaw=.12}
       else if(over==='y'){YG.r=.22;YG.jaw=.62+.08*Math.sin(t*3);YG.shake=.008}
@@ -1207,7 +1268,8 @@ void main(){float s=lake(w.xz);if(s>.03)discard;vec2 e=vec2(.012,0.);float h=ht(
         else if(mv.read){const d=E(.4,.62,.88,1.35,q);YG.r=.8*d;YG.side=-.42*k*d}
         else{const h=E(.72,.86,1.05,1.45,q);YG.r=h;YG.side=.3*k*h;YG.jaw=.4*h}}
       else{YG.rate=7;YG.jaw=.1+.1*Math.sin(t*2)}
-    }else if(A.y.on){YG.s=1;YG.jaw=.03}
+    }else if(clip.y){YG.rate=13;for(const n of YCH){const v=chan('y',n);if(v)YG[n==='sway'?'side':n]=v[0]}const u=YG.l+YG.r+YG.z;if(u>1){YG.l/=u;YG.r/=u;YG.z/=u}}
+    else if(A.y.on){YG.s=1;YG.jaw=.03}
     else if(S.ypose==='hiss'){YG.r=.3;YG.jaw=.6+.08*Math.sin(t*3);YG.shake=.007}
     else if(S.ypose==='strike'){const k=t%3.2,l=E(1.1,1.27,1.5,2.1,k);YG.rate=18;YG.l=l;YG.r=Math.min(1-l,.6*E(.2,.9,1.02,1.15,k));YG.jaw=.95*E(.85,1.12,1.45,1.8,k)}
     else if(S.ypose==='sleep'){YG.z=1;YG.rate=1.6}
@@ -1238,8 +1300,9 @@ void main(){float s=lake(w.xz);if(s>.03)discard;vec2 e=vec2(.012,0.);float h=ht(
         if(t){const tx=t.to?t.to.x:t.x,tz=t.to?t.to.z:t.z;if(Math.hypot(tx-a.x,tz-a.z)<(t.to?1.5:.3)){if(!t.to){a.task=null;a.idle=a===g?2.5:0;a.want=null}return t.to?{x:a.x,z:a.z,sp:0,face:t.to}:null}return{x:tx,z:tz,sp:t.run?run:walk,avoid:t.to?null:o}}
         if(!on)return null;if(!a.want||Math.hypot(a.want.x-a.x,a.want.z-a.z)<.45||(a.age=(a.age||0)+dt)>9){a.want=spot();a.fast=Math.random()<.35;a.age=0;if(a===g&&Math.random()<.55){a.idle=1+Math.random()*2.5;return null}}
         return{...a.want,sp:a.fast?run*.85:walk,avoid:o}};
-      if(!(m&&mine)&&!act&&crouchTo<.5)wg=free(g,S.pose==='roam',2.9,1.15,S.snake?{x:y.x,z:y.z,r:y.on?.2:.75,body:y.on}:null)||hold;
-      if(!(m&&!mine)&&S.snake){wy=free(y,S.ypose==='slither',1.9,1.05,{x:g.x,z:g.z,r:.45});if(!wy&&S.ypose==='slither'&&y.on)wy={x:y.x+Math.sin(y.hd),z:y.z+Math.cos(y.hd),sp:.02}}
+      if(m){cancelPlan()}for(const k of['g','y'])if(doing[k]&&!doing[k].go)A[k].idle=Math.max(A[k].idle,.5);
+      if(!(m&&mine)&&!clip.g&&!act&&crouchTo<.5)wg=free(g,S.pose==='roam',2.9,1.15,S.snake?{x:y.x,z:y.z,r:y.on?.2:.75,body:y.on}:null)||hold;
+      if(!(m&&!mine)&&S.snake&&!clip.y){wy=free(y,S.ypose==='slither',1.9,1.05,{x:g.x,z:g.z,r:.45});if(!wy&&S.ypose==='slither'&&y.on)wy={x:y.x+Math.sin(y.hd),z:y.z+Math.cos(y.hd),sp:.02}}
     }
     walkG(dg,wg);if(!S.snake)return;
     if(wy&&wy.sp>0)crawl(dy,wy);else{y.on=false;y.v=0;if(dueling()&&!over)y.yaw+=clamp(wrapA(toY()+Math.PI-y.yaw)*ease1(dy,6),-3.5*dy,3.5*dy)}}
@@ -1298,11 +1361,12 @@ void main(){float s=lake(w.xz);if(s>.03)discard;vec2 e=vec2(.012,0.);float h=ht(
       g=[clamp(Math.cos(t*.62)*.5,-.4,.4),-.1*p];both('arm',.02,0,.03);
     }else br=.003*Math.sin(t*1.2);
     actions(t,dt);
+    if(clip.g){rate=16;const c=clip.g,w=Math.min(1,c.t/.18);for(const n in c.tr){if(n==='squat'){squat(chan('g',n)[0]*w);continue}if(LIMB.has(n))mix(n,w,...chan('g',n))}}
     stride(dt);
     tgt.neck[0]+=.12;tgt.head[0]-=.12;
     // imleç takibi
     let k=[0,0];
-    if(S.track&&ptr&&!dueling()&&S.pose!=='roar'&&S.pose!=='scan'&&!act&&A.g.sp<.4){
+    if(S.track&&ptr&&!dueling()&&S.pose!=='roar'&&S.pose!=='scan'&&!act&&!clip.g&&A.g.sp<.4){
       T.set(ptr[0],ptr[1],.5).unproject(camera).sub(camera.position).normalize().multiplyScalar(camera.position.distanceTo(ctl.target)*.62).add(camera.position).sub(HEAD);T.x-=A.g.x;T.z-=A.g.z;T.applyAxisAngle(UPV,-A.g.yaw);
       const yaw=Math.atan2(T.x,T.z),f=1-sst(1.7,2.6,Math.abs(yaw));
       k=[clamp(yaw,-1,1)*f,clamp(-Math.atan2(T.y,Math.hypot(T.x,T.z)),-.45,.5)*f]}
@@ -1336,9 +1400,10 @@ void main(){float s=lake(w.xz);if(s>.03)discard;vec2 e=vec2(.012,0.);float h=ht(
     $('skies').innerHTML=SKIES.map(([k,n])=>`<button data-sky="${k}" aria-pressed="${S.sky===k}">${n}</button>`).join('');
     document.querySelectorAll('[data-who]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.who===who));
     $('fight').setAttribute('aria-pressed',dueling());$('fight').textContent=!dueling()?'Dövüştür':over?'Rövanş':'Dövüşü durdur';hud();
-    for(const id of['nature','rot','track','action','showfps','snake','trees','rocks','lake'])$(id).checked=S[id];
+    for(const id of['nature','rot','track','action','showfps','snake','trees','rocks','lake','sound'])$(id).checked=S[id];
     document.querySelectorAll('[data-col]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.col===S[my]));
     $('sl1').querySelectorAll('.r').forEach(e=>{e.hidden=S.nature&&e.querySelector('input').id!=='tempo'});$('hex').value=S[my];$('fps').hidden=!S.showfps;
+    volume();
     try{localStorage.setItem('goril-studyo',JSON.stringify(S))}catch{}
   }
   for(const[box,id,name,lo,hi,st]of SL)$(box).insertAdjacentHTML('beforeend',`<div class="r"><label for="${id}">${name}</label><output id="${id}-v" for="${id}"></output><input type="range" id="${id}" min="${lo}" max="${hi}" step="${st}"></div>`);
@@ -1346,10 +1411,116 @@ void main(){float s=lake(w.xz);if(s>.03)discard;vec2 e=vec2(.012,0.);float h=ht(
   $('cols').innerHTML=COLS.map(([c,n])=>`<button data-col="${c}" style="--s:${c}" aria-label="${n}" title="${n}"></button>`).join('')+'<input type="color" id="hex" aria-label="Özel çizgi rengi" title="Özel renk">';
   const near=()=>{T.copy(camera.position).sub(ctl.target).setY(0).normalize().multiplyScalar(1.6).add(ctl.target);return{x:T.x,z:T.z}};
   const treeSpot=k=>{let b=env.trees[0],d=99;for(const o of env.trees){const q=Math.hypot(o.x-A[k].x,o.z-A[k].z);if(q>1.2&&q<d){d=q;b=o}}const l=Math.hypot(b.x,b.z);return{x:b.x-b.x/l*.85,z:b.z-b.z/l*.85}};
-  function go(k,t){stop();S.fight=false;if(k==='g')S.pose='roam';else{S.ypose='slither';S.snake=true}A[k].task=t;A[k].idle=0;apply()}
-  const setPose=p=>{A.g.task=null;A.g.idle=0;S.pose=p;S.fight=false;roarT=0;apply()},setY=p=>{A.y.task=null;S.ypose=p;S.fight=false;S.snake=true;yT=0;apply()},duel=on=>{S.fight=on;A.g.task=A.y.task=null;if(!on){S.pose='roam';S.ypose='slither'}if(on){S.snake=true;stop();rematch()}apply()};
+  function go(k,t){cancelPlan();stop();S.fight=false;if(k==='g')S.pose='roam';else{S.ypose='slither';S.snake=true}A[k].task=t;A[k].idle=0;apply()}
+  const setPose=p=>{cancelPlan();A.g.task=null;A.g.idle=0;S.pose=p;S.fight=false;roarT=0;apply()},setY=p=>{cancelPlan();A.y.task=null;S.ypose=p;S.fight=false;S.snake=true;yT=0;apply()},duel=on=>{cancelPlan();S.fight=on;A.g.task=A.y.task=null;if(!on){S.pose='roam';S.ypose='slither'}if(on){S.snake=true;stop();rematch()}apply()};
   const flush=()=>{const q=queue;queue=[];for(const o of q)if(o.run&&o.wait<=.3)o.run()}; // bekleyen ayar komutları kaybolmasın
   const stop=()=>{flush();act=null;crouchTo=0};
+
+  /* serbest hareket: her karakterin sırası; adımlar yürüme, anahtar kareli hareket ya da hazır eylemdir */
+  const DEG=Math.PI/180,ROOTS=['up','fwd','side','turn','flip','roll'],YCH=['l','r','z','jaw','sway','shake','wave','tall'],LIMB=new Set(BN.filter(n=>n!=='hips'));
+  const num=(v,a,b)=>Number.isFinite(+v)?clamp(+v,a,b):0;
+  function makeClip(k,a){ // doğrula ve kanallara ayır
+    const dur=clamp(+a.dur||2,.3,12),tr={};
+    for(const f of(Array.isArray(a.keys)?a.keys:[]).slice(0,40)){if(!f||typeof f!=='object')continue;const t=num(f.t,0,dur);
+      for(const n in f){let v;
+        if(ROOTS.includes(n))v=[n==='up'?num(f[n],-.4,4):n==='fwd'||n==='side'?num(f[n],-3,3):num(f[n],-1800,1800)*DEG];
+        else if(k==='y'&&YCH.includes(n))v=[num(f[n],n==='sway'?-1:0,n==='shake'?.03:1.1)];
+        else if(k==='g'&&n==='squat')v=[num(f[n],0,1.1)];
+        else if(k==='g'&&LIMB.has(n)&&Array.isArray(f[n]))v=[0,1,2].map(i=>num(f[n][i],-3.2,3.2));
+        else continue;
+        (tr[n]=tr[n]||[]).push([t,v])}}
+    for(const n in tr)tr[n].sort((p,q)=>p[0]-q[0]);
+    return{t:0,dur,rep:Math.round(clamp(+a.repeat||1,1,12)),tr}}
+  const sample1=(q,t)=>{if(t<=q[0][0])return q[0][1];for(let i=1;i<q.length;i++)if(t<=q[i][0]){const[a,x]=q[i-1],[b,y]=q[i],u=sst(0,1,b>a?(t-a)/(b-a):1);return x.map((v,j)=>v+(y[j]-v)*u)}return q[q.length-1][1]};
+  const zero=()=>({up:0,fwd:0,side:0,turn:0,flip:0,roll:0}),RT={g:zero(),y:zero()},clip={g:null,y:null},plan={g:[],y:[]},doing={g:null,y:null},SIZE={g:1,y:1},sizeTo={g:1,y:1};
+  const free1=()=>!!(clip.g||clip.y||doing.g||doing.y||plan.g.length||plan.y.length);
+  function endClip(k){const c=RT[k],a=A[k];clip[k]=null;const s=Math.sin(a.yaw),o=Math.cos(a.yaw);a.x+=s*c.fwd+o*c.side;a.z+=o*c.fwd-s*c.side;a.yaw=wrapA(a.yaw+c.turn);if(k==='y')a.hd=a.yaw;c.fwd=c.side=c.turn=0;c.flip=wrapA(c.flip);c.roll=wrapA(c.roll);if(k==='g')rest();keepOut(a,.3)}
+  function cancelPlan(){for(const k of['g','y']){plan[k]=[];if(doing[k]&&doing[k].go)A[k].task=null;doing[k]=null;if(clip[k])endClip(k)}}
+  const chan=(k,n)=>{const c=clip[k];return c.tr[n]?sample1(c.tr[n],c.t%c.dur||(c.t?c.dur:0)):null};
+  const place1=(k,p)=>{const o=A[k==='g'?'y':'g'],r=env.rocks[0];return p==='lake'?{x:LAKE[0],z:LAKE[1]}:p==='tree'?treeSpot(k):p==='other'?{to:o}:p==='camera'?near():p==='rocks'&&r&&Number.isFinite(r.x)?{x:r.x,z:r.z+.9}:p==='away'?{x:clamp(-o.x*1.5,-3,3)||2,z:clamp(-o.z*1.5,-3,3)||2}:p==='center'?{x:0,z:1}:spot()};
+  function begin(k,s){const a=A[k];
+    if(s.go){if(k==='g')S.pose='roam';else S.ypose='slither';a.idle=0;a.task={...place1(k,s.go),run:!!s.run};return{go:1,t:0,max:s.go==='other'?7:9}}
+    if(s.anim){a.task=null;if(k==='g'){S.pose='breathe';crouchTo=0}else S.ypose='calm';clip[k]=makeClip(k,s.anim);return{clip:1,t:0,max:99}}
+    if(s.act&&k==='g'){if(s.act==='roar'){S.pose='roar';roarT=1.1;return{t:0,max:3.4,end:()=>S.pose='breathe'}}if(ACT[s.act]){S.pose='breathe';queue.push({id:s.act});return{act:1,t:0,max:8}}}
+    if(s.act&&YPOSES.some(p=>p[0]===s.act)){S.ypose=s.act;yT=0;return{t:0,max:s.act==='sleep'?5:3.2}}
+    if(s.size)sizeTo[k]=num(s.size,.4,1.8)||1;
+    if(/^#[0-9a-f]{6}$/i.test(s.color||''))S[k==='y'?'ycolor':'color']=s.color;
+    if(typeof s.sound==='string'&&Object.prototype.hasOwnProperty.call(VOX,s.sound))sfx(s.sound,k,.9);
+    return{t:0,max:num(s.pause,0,8)}}
+  function perform(p){ // p: {g:[adım],y:[adım]}
+    cancelPlan();stop();S.fight=false;for(const k of['g','y'])plan[k]=(Array.isArray(p[k])?p[k]:[]).filter(s=>s&&typeof s==='object').slice(0,14);
+    if(plan.y.length)S.snake=true;S.pose=plan.g.length?'breathe':'roam';S.ypose=plan.y.length?'calm':'slither';A.g.task=A.y.task=null;apply()}
+  function planStep(dt){for(const k of['g','y']){
+      SIZE[k]+=(sizeTo[k]-SIZE[k])*ease1(dt,3);const r=RT[k],c=clip[k],d=doing[k],q=dt*(k==='g'?S.tempo:S.ytempo);
+      if(c){c.t+=q;for(const n of ROOTS){const v=chan(k,n);r[n]=v?v[0]:0}if(c.t>=c.dur*c.rep){c.t=c.dur*c.rep;endClip(k)}}
+      else{const e=Math.exp(-dt*6);r.up*=e;r.flip*=e;r.roll*=e}
+      if(d){d.t+=dt;const a=A[k];if(d.go&&a.task&&a.task.to&&apart()<1.65)a.task=null;
+        if(d.t>=d.max||d.go&&!a.task||d.clip&&!clip[k]||d.act&&d.t>.3&&!act&&!queue.length){if(d.go){a.task=null;a.idle=1}if(d.end)d.end();doing[k]=null;
+          if(!plan[k].length){if(k==='g')S.pose='roam';else if(S.ypose!=='sleep')S.ypose='slither';a.idle=1.5;apply()}}}
+      if(!doing[k]&&plan[k].length){doing[k]=begin(k,plan[k].shift());apply()}}}
+  const qC=new THREE.Quaternion(),eC=new THREE.Euler();
+
+  /* hazır hareketler: Claude olmadan da çalışır */
+  const an=(dur,keys,repeat)=>({anim:{dur,keys,repeat}}),both2=(n,x,y=0,z=0)=>({[n+'L']:[x,y,z],[n+'R']:[x,-y,-z]});
+  const TUCK={...both2('leg',-1.7),...both2('shin',2),...both2('arm',-1,0,.1),...both2('fore',-1.5),spine:[.5,0,0]},OPEN={...both2('leg',0),...both2('shin',0),...both2('arm',0,0,.1),...both2('fore',-.2),spine:[0,0,0]};
+  const FREE=[
+    [/amuda|ters dur|bas asagi/,'amuda kalkıyor',[an(4.5,[{t:0,flip:0,...OPEN},{t:.9,flip:180,...both2('arm',-3),...both2('fore',0),up:.45},{t:2.2,flip:180,legL:[.5,0,0],legR:[-.5,0,0]},{t:3.4,flip:180,legL:[-.4,0,0],legR:[.4,0,0],up:.45,...both2('arm',-3)},{t:4.5,flip:360,...OPEN,up:0}])],[an(4,[{t:0,flip:0,tall:0},{t:1,flip:180,tall:.6},{t:3,flip:180,tall:.6},{t:4,flip:360,tall:0}])]],
+    [/takla|perende|salto/,'takla atıyor',[an(1.7,[{t:0,squat:.7,up:0,flip:0,fwd:0,...OPEN},{t:.35,squat:.8,flip:0,up:0},{t:.8,squat:0,up:1.1,flip:170,...TUCK},{t:1.25,up:.1,flip:360,fwd:1.1,...OPEN,squat:.6},{t:1.7,flip:360,up:0,fwd:1.1,squat:0}])],[an(1.6,[{t:0,z:.4,up:0,flip:0},{t:.7,up:1.2,flip:190,z:0},{t:1.2,up:.05,flip:360,z:.3},{t:1.6,up:0,flip:360,z:0}])]],
+    [/yuvarlan/,'yuvarlanıyor',[an(3.2,[{t:0,roll:0,side:0,...OPEN},{t:.6,roll:90,side:.2,...TUCK},{t:2.4,roll:630,side:2.2,...TUCK},{t:3.2,roll:720,side:2.4,...OPEN}])],[an(3,[{t:0,roll:0,side:0,z:1},{t:2.5,roll:720,side:2,z:1},{t:3,roll:720,side:2,z:0}])]],
+    [/etrafinda don|firil|\bdon(sun|sene|uyor)?$/,'kendi etrafında dönüyor',[an(2.4,[{t:0,turn:0,...both2('arm',0,0,1.4)},{t:2.4,turn:1080,...both2('arm',0,0,1.4)}])],[an(2.4,[{t:0,turn:0,r:.3},{t:2.4,turn:1080,r:.3}])]],
+    [/\buc(sun|uyor|ur)?\b|havalan|suzul/,'havalanıyor',[an(5,[{t:0,up:0,flip:0,...both2('arm',0,0,.2)},{t:.5,up:.5,...both2('arm',0,0,2)},{t:.9,...both2('arm',0,0,.7)},{t:1.3,up:1.5,flip:35,...both2('arm',0,0,2)},{t:1.7,...both2('arm',0,0,.7)},{t:2.1,...both2('arm',0,0,2)},{t:2.5,up:2,turn:180,flip:35,...both2('arm',0,0,.7)},{t:2.9,...both2('arm',0,0,2)},{t:3.4,...both2('arm',0,0,.7)},{t:4,up:1.4,flip:20,turn:360,...both2('arm',0,0,2)},{t:5,up:0,flip:0,turn:360,...both2('arm',0,0,.2)}])],[an(5,[{t:0,up:0,turn:0,wave:0},{t:1.3,up:1.6,wave:.6,turn:60},{t:3.6,up:1.6,wave:.6,turn:300},{t:5,up:0,wave:0,turn:360}])]],
+    [/zipla|hopla|sicra|atla/,'zıplıyor',[{act:'jump'}],[an(1,[{t:0,up:0,z:.35},{t:.25,z:.6,up:0},{t:.55,z:0,up:.8,r:.4,jaw:.4},{t:.85,up:0,r:0,z:.3},{t:1,up:0,z:0}],2)]],
+    [/sinav/,'şınav çekiyor',[an(1.3,[{t:0,flip:78,up:.02,...both2('arm',-1.45,0,.2),...both2('fore',0),...both2('leg',.1)},{t:.65,flip:84,up:-.18,...both2('arm',-.7,0,.7),...both2('fore',-1.5)},{t:1.3,flip:78,up:.02,...both2('arm',-1.45,0,.2),...both2('fore',0)}],4)],null],
+    [/mekik/,'mekik çekiyor',[an(1.5,[{t:0,flip:-88,...both2('leg',-.9),...both2('shin',1.5),...both2('arm',-2.4,0,.5),...both2('fore',-1.8),spine:[0,0,0],chest:[0,0,0]},{t:.75,flip:-60,spine:[.8,0,0],chest:[.5,0,0],neck:[.3,0,0]},{t:1.5,flip:-88,spine:[0,0,0],chest:[0,0,0],neck:[0,0,0]}],4)],null],
+    [/uyu|\byat|uzan/,'yatıyor',[an(6,[{t:0,flip:0,...OPEN},{t:1.3,flip:-88,...both2('arm',0,0,.5),...both2('leg',-.2),...both2('shin',.4)},{t:4.8,flip:-88},{t:6,flip:0,...OPEN}])],[{act:'sleep'}]],
+    [/alkis/,'alkışlıyor',[an(.5,[{t:0,...both2('arm',-1.1,.15,.45),...both2('fore',-.9)},{t:.25,...both2('arm',-1.15,-.3,-.05),...both2('fore',-.9)},{t:.5,...both2('arm',-1.1,.15,.45),...both2('fore',-.9)}],7)],null],
+    [/tekme/,'tekme atıyor',[an(1.4,[{t:0,legR:[0,0,0],shinR:[0,0,0],chest:[0,0,0]},{t:.45,legR:[.7,0,0],shinR:[1.3,0,0],chest:[.15,.2,0]},{t:.7,legR:[-1.5,0,0],shinR:[.05,0,0],chest:[-.25,-.2,0],armL:[-.8,0,.5],armR:[.5,0,-.5]},{t:1.4,legR:[0,0,0],shinR:[0,0,0],chest:[0,0,0]}]),{sound:'whoosh'}],null],
+    [/selam ver|egil|reverans/,'eğilip selam veriyor',[an(2.6,[{t:0,spine:[0,0,0]},{t:.9,spine:[.7,0,0],chest:[.4,0,0],head:[.3,0,0],armR:[-.7,.6,.3],foreR:[-1.5,0,0],armL:[.3,0,.7]},{t:1.7,spine:[.7,0,0],chest:[.4,0,0]},{t:2.6,spine:[0,0,0],chest:[0,0,0],head:[0,0,0]}])],[an(2.4,[{t:0,r:.5,l:0},{t:1,r:0,l:.6},{t:2.4,r:.3,l:0}])]],
+    [/dans|oyna/,'dans ediyor',[{act:'dance'}],[an(1.6,[{t:0,tall:.25,sway:-.8,r:.3,turn:0,wave:.4},{t:.4,tall:.6,sway:0},{t:.8,tall:.25,sway:.8,r:.5},{t:1.2,tall:.6,sway:0,r:.2},{t:1.6,tall:.25,sway:-.8,r:.3,turn:0,wave:.4}],4)]],
+    [/\bgul\b|gulsun|kahkaha/,'gülüyor',[an(.4,[{t:0,head:[-.3,0,0],jaw:[.25,0,0],chest:[-.1,0,0],...both2('arm',-.5,0,-.05),...both2('fore',-1.4)},{t:.2,head:[-.18,0,0],jaw:[.5,0,0],chest:[.06,0,0]},{t:.4,head:[-.3,0,0],jaw:[.25,0,0],chest:[-.1,0,0]}],7),{sound:'grunt'}],[an(.4,[{t:0,jaw:.3,r:.3,shake:.01},{t:.2,jaw:.7,r:.42},{t:.4,jaw:.3,r:.3,shake:.01}],6)]],
+    [/agla|uzul/,'ağlıyor',[an(1,[{t:0,head:[.45,-.1,0],chest:[.25,0,0],spine:[.2,0,0],...both2('arm',-1.35,-.35,0),...both2('fore',-1.9)},{t:.5,head:[.55,.1,0],chest:[.32,0,0]},{t:1,head:[.45,-.1,0],chest:[.25,0,0]}],4)],[an(4,[{t:0,z:0,sway:0},{t:1,z:.7,sway:-.2},{t:2,sway:.2},{t:3,z:.7,sway:-.2},{t:4,z:0,sway:0}])]],
+    [/titre|\busu|kork/,'titriyor',[an(.16,[{t:0,chest:[.3,.05,0],head:[.2,-.06,0],...both2('arm',-.8,-.5,-.1),...both2('fore',-1.7),squat:.3},{t:.08,chest:[.3,-.05,0],head:[.2,.06,0]},{t:.16,chest:[.3,.05,0],head:[.2,-.06,0]}],12),an(.16,[{t:0,chest:[.3,.05,0],...both2('arm',-.8,-.5,-.1),...both2('fore',-1.7),squat:.3},{t:.08,chest:[.3,-.05,0]},{t:.16,chest:[.3,.05,0]}],10)],[an(3,[{t:0,z:.5,shake:.02},{t:3,z:.5,shake:.02}])]],
+    [/\bye\b|yesin|yemek|muz|beslen/,'yiyor',[an(1.2,[{t:0,armR:[-1.1,.35,.1],foreR:[-1,0,0],jaw:[.4,0,0],fingR:[0,0,.8]},{t:.5,armR:[-1.35,.55,.2],foreR:[-2.1,0,0],jaw:[.05,0,0],head:[.1,0,0]},{t:.8,jaw:[.25,0,0]},{t:1.2,armR:[-1.1,.35,.1],foreR:[-1,0,0],jaw:[.4,0,0]}],4)],[an(1.4,[{t:0,jaw:0,l:0},{t:.4,jaw:.9,l:.5},{t:.8,jaw:.1,l:.6},{t:1.4,jaw:0,l:0}],2)]],
+    [/tirman/,'ağaca tırmanıyor',[{go:'tree'},an(5,[{t:0,up:0,armL:[-2.8,0,.2],armR:[-1.6,0,-.2],legL:[-1,0,.2],legR:[-.2,0,-.2],...both2('shin',1)},{t:.7,up:.35,armL:[-1.6,0,.2],armR:[-2.8,0,-.2],legL:[-.2,0,.2],legR:[-1,0,-.2]},{t:1.4,up:.7,armL:[-2.8,0,.2],armR:[-1.6,0,-.2],legL:[-1,0,.2],legR:[-.2,0,-.2]},{t:2.1,up:1.05,armL:[-1.6,0,.2],armR:[-2.8,0,-.2],legL:[-.2,0,.2],legR:[-1,0,-.2]},{t:3.6,up:1.1,armL:[-2.6,0,.2],armR:[-2.6,0,-.2]},{t:4.5,up:0,squat:0},{t:5,up:0,squat:.5,...both2('leg',0),...both2('shin',0),...both2('arm',0)}])],[{go:'tree'},an(5,[{t:0,tall:0,r:0},{t:1.5,tall:1,r:.2,up:.3},{t:3.5,tall:1,r:.2,up:.3},{t:5,tall:0,up:0,r:0}])]],
+    [/saklan|gizlen|kac\b|kacsin|kaciyor/,'kaçıyor',[{go:'away',run:true}],[{go:'away',run:true}]],
+    [/yukari|yuksel|dikil|kalk/,'dikiliyor',null,[an(4,[{t:0,tall:0},{t:1.2,tall:1,jaw:.3},{t:3,tall:1,jaw:.3},{t:4,tall:0,jaw:0}])]],
+    [/otur|comel/,'kıvrılıyor',null,[an(4,[{t:0,z:0},{t:.8,z:.8},{t:3.2,z:.8},{t:4,z:0}])]],
+    [/salla|selam|merhaba|evet|onayla/,'başını sallıyor',null,[an(.9,[{t:0,sway:-.5,r:.3},{t:.45,sway:.5,r:.3},{t:.9,sway:-.5,r:.3}],4)]],
+    [/\bkos|\bhizli git/,'koşuyor',null,[{go:'away',run:true},{go:'center',run:true}]],
+    [/agz/,'ağzını açıyor',null,[an(2.4,[{t:0,jaw:0},{t:.5,jaw:1},{t:1.8,jaw:1},{t:2.4,jaw:0}])]]
+  ];
+
+  /* tanımadığı komutu izleyenin Claude hesabıyla harekete çevirir */
+  let ask=null,asking=null;const told=[];
+  if(window.claude&&window.claude.use)window.claude.use('sample').then(q=>ask=q,()=>{});
+  const GUIDE=`Sen 3B bir sahnenin hareket yönetmenisin. Sahnede bir goril (g) ve bir dev yılan (y) var. Kullanıcının komutunu bu ikisinin hareket planına çevir. Komut ne kadar alışılmadık olursa olsun, elindeki kanallarla en yakın ve en okunaklı canlandırmayı kur; reddetme yerine canlandır. Yalnızca JSON döndür:
+{"say":"ne yaptıklarını anlatan kısa Türkçe cümle","g":[adımlar],"y":[adımlar],"scene":{}}
+g ve y sıraları aynı anda başlar, her sıra kendi içinde ardışıktır. Komutta geçmeyen karakterin sırası boş kalsın. En çok 10 adım.
+Adım türleri:
+{"go":"lake|tree|rocks|other|camera|center|away|random","run":false}  other = diğer karakterin yanı
+{"anim":{"dur":2.0,"repeat":1,"keys":[{"t":0,...},{"t":1,...}]}}  t saniyedir, 0..dur; dur en çok 12; en çok 30 kare; verilmeyen kanal komşu karelerden ara değerlenir
+{"act":"..."}  g için: wave beat jump arms mouth nod no dance punch walk roar; y için: hiss strike sleep calm
+{"size":1.0} (0.4-1.8, kalıcı)  {"color":"#rrggbb"}  {"pause":1}  {"sound":"roar|growl|grunt|pain|hiss|spit|hurt|step|chest|punch|bite|whoosh|splash|crash"}
+İki karakterin de gövde kanalları: up (metre, zıplama ya da uçma; 0 yerde), fwd ve side (metre, ileri ve sola), turn flip roll (derece; flip artı = öne takla, -90 sırtüstü yatar, 90 yüzüstü, 180 baş aşağı). Yere değme yüksekliği kendiliğinden ayarlanır. Hareket sonunda up 0, flip ve roll 360'ın katı olmalı.
+Goril eklemleri, radyan [x,y,z]: spine chest neck head jaw armL armR foreL foreR handL handR fingL fingR legL legR shinL shinR footL footR. Nötr hepsi 0: ayakta, kollar aşağıda. Gövde/baş: x artı öne eğilir, y artı kendi soluna döner, z artı kendi sağına yatar. arm x: -1.5 öne uzatır, -3 yukarı kaldırır, +0.6 geriye. armL z +1.5 ve armR z -1.5 yana açar. fore x: 0 düz, -2 dirsek tam bükük. leg x: -1.5 uyluk öne kalkar, +0.6 geriye. shin x: 0 düz, +2 diz bükük. jaw x: 0 kapalı, 0.55 tam açık. fingL z -1.1 ve fingR z +1.1 yumruk. squat 0..1 çömelme (tek sayı). Goril 1.95 m boyunda.
+Yılan kanalları, 0..1 tek sayı: r başını geri çekip kabarır, l öne atılır, z yere serilir, jaw ağız, tall dikilip yükselir, wave gövde salınımı, sway -1..1 başı yana, shake 0..0.03 titreme. r+l+z en çok 1.
+scene isteğe bağlı: {"sky":"auto|sun|sunset|night|rain|storm|snow|bow","cam":"front|side|top|face|snake|home","trees":true,"rocks":true,"lake":true,"fight":true,"throw":{"who":"g|y","to":"lake|tree"}} throw.who fırlatılandır; fight ya da throw varsa g ve y boş kalsın.
+Hareketleri doğal yap: hazırlık, asıl hareket, toparlanma. Kısa döngüler için repeat kullan.`;
+  async function askClaude(text){
+    if(asking)asking.abort();const me=asking=new AbortController();$('say').textContent='Düşünüyorum: '+text;
+    try{
+      const v=await ask.json(GUIDE+'\n\nŞu an uzaklıkları '+apart().toFixed(1)+' m.'+(told.length?'\nÖnceki komutlar: '+told.slice(-3).join(' | '):'')+'\n\nKomut: '+text,{signal:me.signal,cache:false});
+      if(me.signal.aborted)return;if(!v||typeof v!=='object')throw 0;
+      const c=v.scene&&typeof v.scene==='object'?v.scene:{};if(SKIES.some(q=>q[0]===c.sky))setSky(c.sky);for(const q of['trees','rocks','lake'])if(typeof c[q]==='boolean')S[q]=c[q];
+      const th=c.throw&&/^[gy]$/.test(c.throw.who)&&/^(lake|tree)$/.test(c.throw.to);
+      if(th||c.fight===true){cancelPlan();if(!dueling()||over)duel(true);if(th){S[c.throw.to==='lake'?'lake':'trees']=true;D.force.push({by:c.throw.who==='g'?'y':'g',kind:c.throw.to});gap=Math.min(gap,.5)}apply()}
+      else if(Array.isArray(v.g)&&v.g.length||Array.isArray(v.y)&&v.y.length)perform(v);else apply();
+      if(CAMS.some(q=>q[0]===c.cam))goTo(c.cam);
+      $('say').textContent=String(v.say||'Yapıyoruz.').slice(0,160);told.push(text)
+    }catch(e){if(me.signal.aborted)return;if(e&&e.code==='not_granted')ask=null;
+      $('say').textContent=e&&e.code==='rate_limited'?'Claude şu an yoğun, biraz sonra yeniden dene.':'Bu komutu canlandıramadım. Başka sözcüklerle dene.';local(text,true)}
+    finally{if(asking===me)asking=null}}
+  const VERB=/^(git|gid|kos|yuru|gez|dolas|zipla|hopla|sicra|atla|dans|oyna|kukre|bagir|dur|otur|comel|egil|kalk|salla|selam|merhaba|bak|vur|saldir|isir|tisla|uyu|uyan|surun|kovala|takip|gel|yap|yaz|ac|kapat|gizle|goster|ekle|kaldir|koy|getir|sil|yagdir|at|firlat|savur|dovus|kavga|savas|rovans|yumruk|don|artir|azalt|yaklas|yakinlas|uzaklas|gunduz|gece|sifirla|yardim|kis|takla|perende|salto|yuvarlan|uc|havalan|sinav|mekik|yat|uzan|alkis|tekme|gul|agla|titre|kork|ye|tirman|kac|saklan|gokkusagi|firtina|yagmur|kar|hologram|buyu|kucul|evet|hayir|amuda|durdur|cek|buyut|kucult|ver|et|ol|birak|dik|yuksel|baris|sakin|tetik|ses|nefes|one|onden|yandan|ustten|gorunum|\d)/;
 
   /* komut kutusu: Türkçe metin → eylemler */
   const plain=t=>t.toLocaleLowerCase('tr').replace(/[çğıöşüâî]/g,c=>'cgiosuai'['çğıöşüâî'.indexOf(c)]);
@@ -1359,7 +1530,7 @@ void main(){float s=lake(w.xz);if(s>.03)discard;vec2 e=vec2(.012,0.);float h=ht(
   const move=id=>()=>queue.push({id}),run=(f,wait=.3)=>()=>queue.push({run:f,wait});
   const CMDS=[ // sıra önemli: özel olan önce
     [/yardim|komut|neler|ne yap/,'Şunları yapabilirim: dövüş, yılanı göle at, gorili ağaca fırlat, göle git, ağaca git, koş, yılanı kovala, yılan sürün, yılan saldır, yağmur yağdır, gece yap, yılanı kırmızı yap, yılan zeka 90, rövanş, el salla, zıpla, otur, kalk, yürü, dans et, kükre, sağa bak, evet, hayır, yakınlaş, yandan göster, parlama 80, rengi yeşil yap, gölü gizle, ağaçları göster',()=>{}],
-    [/sifirla|bastan/,'Sıfırladım',()=>{stop();Object.assign(S,DEF);wins.g=wins.y=0;home();TR.length=0;sk.s=0;rematch();apply();goTo('home')}],
+    [/sifirla|bastan/,'Sıfırladım',()=>{cancelPlan();sizeTo.g=sizeTo.y=1;stop();Object.assign(S,DEF);wins.g=wins.y=0;home();TR.length=0;sk.s=0;rematch();apply();goTo('home')}],
     ...[['trees',/agac|orman/,'Ağaçları'],['rocks',/kaya|tas(lar)?i?\b/,'Kayalıkları'],['lake',/\bgol(u|ler)?\b/,'Gölü']].flatMap(([id,q,n])=>[
       [{test:p=>q.test(p)&&/kaldir|gizle|kapat|sil/.test(p)},n+' gizledim',run(()=>{S[id]=false;apply()})],
       [{test:p=>q.test(p)&&/ekle|goster|koy|\bac|getir/.test(p)},n+' gösteriyorum',run(()=>{S[id]=true;apply()})]]),
@@ -1403,32 +1574,49 @@ void main(){float s=lake(w.xz);if(s>.03)discard;vec2 e=vec2(.012,0.);float h=ht(
     [/bak|yaklas|yuz|bas/,'Yılanın başını gösteriyorum',()=>goTo('snake')],[/uyan|sakin|\bdur|tetik/,'Yılan tetikte',()=>setY('calm')]];
   const SET=[[/zeka|zeki|akil/,'iq','Zeka'],[/kontur|kenar/,'rim','Kontur ışığı'],[/animasyon|tempo/,'tempo','Animasyon hızı'],[/parla|isik/,'glow','Parlama'],[/yogunlu|siklig|siklik/,'dens','Yoğunluk'],[/kalin|\bince/,'width','Kalınlık'],[/dolgu/,'fill','Gövde dolgusu'],[/opakli|cizgi/,'line','Çizgi opaklığı']];
   function command(text){
-    const parts=plain(text).split(/\s*(?:[,.;!]+(?!\d)|\bve sonra\b|\bsonra\b|\bardindan\b|\bve\b)\s*/).map(q=>q.trim()).filter(Boolean),ok=[],no=[];
+    text=text.trim();if(!text)return;if(asking){asking.abort();asking=null}
+    if(ask){const ps=plain(text).split(/[,.;!]+|\bve\b|\bsonra\b/).map(q=>q.trim()).filter(Boolean);
+      if(ps.some(p=>{const w=p.split(/\s+/),l=w[w.length-1];return w.length>5||!VERB.test(l)&&!HUE.some(h=>h[0].test(p))}))return askClaude(text)}
+    local(text)}
+  function local(text,quiet){
+    text=plain(text).replace(/(goril (ve|ile) yilan|yilan (ve|ile) goril|ikisi( de|niz de|niz)?)\s+([^,.;!]+)/g,(m,a,b,c,d,q)=>'goril '+q+' , yilan '+q);
+    let subj='';const steps={g:[],y:[]};
+    const parts=text.split(/\s*(?:[,.;!]+(?!\d)|\bve sonra\b|\bsonra\b|\bardindan\b|\bve\b)\s*/).map(q=>q.trim()).filter(Boolean),ok=[],no=[];
     if(!parts.length)return;
-    flush();if(act&&!act.run)act.t=Math.max(act.t,ACT[act.id][0]-.45);else act=null;
-    for(const p of parts){
+    if(!quiet||true)cancelPlan();flush();if(act&&!act.run)act.t=Math.max(act.t,ACT[act.id][0]-.45);else act=null;
+    for(let p of parts){
+      let times=1;p=p.replace(/\b(\d+|bir|iki|uc|dort|bes|alti|on) (kere|kez|defa|tur)\b/,(m,n)=>{times=clamp(+n||{bir:1,iki:2,uc:3,dort:4,bes:5,alti:6,on:10}[n]||1,1,10);return''}).replace(/ +/g,' ').trim();
       if(/\bat|firlat|savur/.test(p)&&/gol|agac/.test(p)){ // "yılanı göle at", "yılan gorili ağaca fırlatsın"
         const to=/gorili/.test(p)?'g':/yilani/.test(p)?'y':/^yilan/.test(p)?'g':'y',kind=/gol/.test(p)?'lake':'tree';
         if(!dueling()||over)duel(true);S[kind==='lake'?'lake':'trees']=true;apply();D.force.push({by:to==='g'?'y':'g',kind});gap=Math.min(gap,.5);
         ok.push((to==='g'?'Yılan gorili':'Goril yılanı')+(kind==='lake'?' göle':' ağaca')+' fırlatacak');continue}
+      if(/\bses/.test(p)){const n=p.match(/\d+/),off=/kapat|kes|sus|sessiz|kaldir/.test(p),lo=/kis|azalt|dusur|alcal/.test(p),up=/yuksel|artir|cok/.test(p);
+        S.sound=!off;if(n)S.vol=clamp(+n[0]/100,0,1);else if(lo||up)S.vol=clamp(S.vol+(up?.2:-.2),0,1);else if(!off&&S.vol<.1)S.vol=.7;apply();ok.push(off?'Ses kapandı':'Ses düzeyi '+Math.round(S.vol*100)+'%');continue}
       const hue=HUE.find(h=>h[0].test(p)),set=SET.find(q=>q[0].test(p));
-      const y=/yilan/.test(p),c=(y?YCMDS:CMDS).find(q=>q[0].test(p));
+      if(/\bgoril\b/.test(p))subj='g';else if(/\byilan\b/.test(p))subj='y';
+      const y=/yilan/.test(p)||subj==='y'&&!/goril/.test(p),k=y?'y':'g',sz=/buyu|buyut|dev(les| gibi)/.test(p)?1.45:/kucul|minik/.test(p)?.6:/normal boy/.test(p)?1:0;
+      const fm=!hue&&!set&&!/yuzunu|kamera|goster|don(me|usu)/.test(p)&&FREE.find(q=>q[y?3:2]&&q[0].test(p));
+      if(sz){sizeTo[k]=sz;ok.push((y?'Yılan ':'Goril ')+(sz>1?'büyüyor':sz<1?'küçülüyor':'eski boyunda'));continue}
+      if(fm&&!(fm[2]&&!y&&fm[2][0].act)){const st=fm[y?3:2];for(let i=0;i<times;i++)steps[k].push(...st);ok.push((y?'Yılan ':'Goril ')+(times>1?times+' kez ':'')+fm[1]);continue}
+      const c=(y&&YCMDS.find(q=>q[0].test(p)))||(y&&/yilan/.test(p)&&!CMDS.slice(0,13).some(q=>q[0].test(p))?null:CMDS.find(q=>q[0].test(p)));
       if(hue){run(()=>{S[y?'ycolor':'color']=hue[1];apply()})();ok.push((y?'Yılanın rengi: ':'Rengim: ')+hue[2])}
       else if(set){const id=set[1],e=SL.find(q=>q[1]===id),n=p.match(/\d+(?:[.,]\d+)?/),down=/azalt|dusur|kis\b|ince|kapat|az\b/.test(p),off=/kapat/.test(p);
         const v=n?(id==='width'?+n[0].replace(',','.'):+n[0]/100):off?e[3]:S[(y&&OWN.has(id)?'y':'')+id]+(down?-1:1)*(e[4]-e[3])*.2;
         run(()=>ease(id,v,y))();ok.push((y&&OWN.has(id)?'Yılan: ':'')+set[2]+' '+e[6](clamp(v,e[3],e[4])))}
       else if(c){c[2]();ok.push(c[1])}
       else no.push(p)}
+    if(steps.g.length||steps.y.length)perform(steps);
+    if(quiet&&!ok.length)return;
     const t=ok.join(', ').replace(/, (.)/g,(m,q)=>', '+q.toLocaleLowerCase('tr'));
-    $('say').textContent=((t?t+'.':'')+(no.length?' Anlamadım: “'+no.join(', ')+'”. Örnek: el salla, zıpla, otur, sağa bak, rengi mor yap':'')).trim();
+    $('say').textContent=((t?t+'.':'')+(no.length?' Anlamadım: “'+no.join(', ')+'”. Örnek: takla at, amuda kalk, yılan dans etsin, ağaca tırman, sesi kapat':'')).trim();
   }
   $('cf').onsubmit=e=>{e.preventDefault();command($('ci').value);$('ci').value=''};
-  $('chips').innerHTML=['Dövüşün','Yılanı göle fırlat','Gorili ağaca fırlat','Yılan sürün','Göle git','Koş','Yılan gorili kovala','Yağmur yağdır','Gece yap','Gökkuşağı','Yılan tısla','Göğsünü yumrukla','El salla','Zıpla','Otur','Ayağa kalk','Dans et','Yürü','Kükre','Dur'].map(q=>`<button type="button">${q}</button>`).join('');
+  $('chips').innerHTML=['Dövüşün','Takla at','Yılan dans etsin','Yılanı göle fırlat','Gorili ağaca fırlat','Yılan sürün','Göle git','Koş','Yılan gorili kovala','Yağmur yağdır','Gece yap','Gökkuşağı','Yılan tısla','Göğsünü yumrukla','El salla','Zıpla','Otur','Ayağa kalk','Dans et','Yürü','Kükre','Uç','Amuda kalk','Ağaca tırman','Dur'].map(q=>`<button type="button">${q}</button>`).join('');
   $('chips').onclick=e=>{const b=e.target.closest('button');if(b)command(b.textContent)};
   $('panel').addEventListener('input',e=>{const i=e.target;if(i.type==='range')S[key(i.id)]=+i.value;else if(i.type==='checkbox'){S[i.id]=i.checked;if(i.id==='snake')goTo('home')}else if(i.id==='hex')S[key('color')]=i.value;apply()});
   $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
     if(d.who!==undefined){who=d.who;apply()}if(b.id==='fight')duel(!dueling()||!!over);if(d.pose){if(who)setY(d.pose);else{stop();setPose(d.pose)}}if(d.sky)setSky(d.sky);if(d.cam)goTo(d.cam);if(d.col){S[key('color')]=d.col;apply()}});
-  $('reset').onclick=()=>{stop();Object.assign(S,DEF);wins.g=wins.y=0;home();TR.length=0;sk.s=0;rematch();apply();goTo('home');toast('Ayarlar sıfırlandı')};
+  $('reset').onclick=()=>{cancelPlan();sizeTo.g=sizeTo.y=1;stop();Object.assign(S,DEF);wins.g=wins.y=0;home();TR.length=0;sk.s=0;rematch();apply();goTo('home');toast('Ayarlar sıfırlandı')};
   function panel(o,focus){$('panel').classList.toggle('shut',!o);$('open').hidden=o;for(const q of['cmd','hud']){$(q).classList.toggle('side',o&&!small());$(q).classList.toggle('sheet',o&&small())}if(focus)(o?$('close'):$('open')).focus()}
   $('close').onclick=()=>{panel(false,true);if(small())goTo('home')};$('open').onclick=()=>{panel(true,true);if(small())goTo('home')};
   $('hint').textContent=matchMedia('(pointer:coarse)').matches?'Çift dokunduğun yere gider. Tek parmak döndürür, iki parmak yakınlaştırır':'WASD yürütür, Shift koşturur, çift tıkladığın yere gider';
@@ -1466,8 +1654,8 @@ void main(){float s=lake(w.xz);if(s>.03)discard;vec2 e=vec2(.012,0.);float h=ht(
   function frame(now){
     requestAnimationFrame(frame);
     const raw=(now-last)/1000,dt=Math.min(raw,.05);last=now;time+=dt;gT+=dt*S.tempo;yT+=dt*S.ytempo;if(dueling())duelStep(dt*(S.tempo+S.ytempo)/2);U.uTime.value=calm?0:time;
-    engine(dt);stepTween(dt);follow(dt);shift();if(!tween)ctl.update();else camera.lookAt(ctl.target);
-    pose(gT,dt*S.tempo);snake.visible=S.snake;if(S.snake)serpent(yT,dt*S.ytempo);flight();place();plantFeet();weather(dt,time);sparkStep(dt);scene.updateMatrixWorld();;skel.update();if(!isReal)moveNodes();moveEnv();draw();
+    planStep(dt);engine(dt);stepTween(dt);follow(dt);shift();if(!tween)ctl.update();else camera.lookAt(ctl.target);
+    pose(gT,dt*S.tempo);snake.visible=S.snake;if(S.snake)serpent(yT,dt*S.ytempo);flight();place();plantFeet();weather(dt,time);sparkStep(dt);soundStep(dt);scene.updateMatrixWorld();skel.update();if(!isReal)moveNodes();moveEnv();draw();
     fr++;ftm+=raw;
     if(ftm>=.5){const f=fr/ftm;$('fps').textContent=Math.round(f)+' FPS';
       slow=f<38&&f>.5&&!document.hidden?slow+1:0;fast=f>50?fast+1:0;if(fast>=6&&ratio<top){ratio=Math.min(top,ratio*1.14);setRatio(ratio);fast=0;up=1}
@@ -1476,7 +1664,7 @@ void main(){float s=lake(w.xz);if(s>.03)discard;vec2 e=vec2(.012,0.);float h=ht(
       fr=ftm=0}
   }
   snakeStep(0,0,YG);
-  rematch();panel(!small());size();shift(true);camera.position.set(-2.6,1.6,4);apply();goTo('home',true);stepTween(1);
+  rematch();panel(false);size();shift(true);camera.position.set(-2.6,1.6,4);apply();goTo('home',true);stepTween(1);
   if(saved&&saved.cam){camera.position.fromArray(saved.cam);ctl.target.fromArray(saved.target)}
   ctl.update();
   window.claude?.hot?.snapshot?.(()=>({S:{...S},cam:camera.position.toArray(),target:ctl.target.toArray()}));
